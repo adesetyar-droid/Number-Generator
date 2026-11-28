@@ -49,7 +49,7 @@ class GriphubLLM:
         )
         self.model = model_name
 
-    def __call__(self, system, user, max_tokens=2000):
+    ddeepseek-v4.1-flashef __call__(self, system, user, max_tokens=2000):
         r = self.client.chat.completions.create(
             model=self.model, max_tokens=max_tokens, temperature=0.3,
             response_format={"type": "json_object"},
@@ -62,8 +62,8 @@ class GriphubLLM:
 DEFAULT_ROUTE = {
     "pencari": "deepseek-v4-pro",       # Si Pro (Cari pola)
     "skeptis": "claude-haiku-5.5",    # Si Kontra (Nolak argumen) -> PASTIKAN SLUG INI BENAR
-    "antisplit": "deepseek--v4.1-flash",     # Anti-split (Filter angka)
-    "pemutus": "claude-haiku-5.5"     # Hakim (Ambil keputusan)
+    "antisplit": "qwen-3.8-flash",     # Anti-split (Filter angka)
+    "pemutus": "gpt-6-luna"     # Hakim (Ambil keputusan)
 }
 
 def make_llms(route=None, fallback=True):
