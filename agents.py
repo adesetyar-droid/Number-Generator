@@ -36,15 +36,18 @@ DEFAULT_FILTER = {"hindari_semua_di_bawah_32": True, "maks_kelipatan_5": 2,
                   "hindari_berurutan_3": True, "hindari_deret_aritmetika_4": True}
 
 
-# ---------- penyedia LLM (tiap kelas: dipanggil dengan (system, user) -> teks) ----------
-class DeepSeekLLM:
-    name = "deepseek"
+# ---------- penyedia LLM Griphub ----------
+class GriphubLLM:
+    name = "griphub"
 
-    def __init__(self, model=None):
-        from openai import OpenAI          # DeepSeek memakai API yang kompatibel dengan OpenAI
-        self.client = OpenAI(api_key=os.environ["DEEPSEEK_API_KEY"],
-                             base_url="https://api.deepseek.com")
-        self.model = model or os.environ.get("MARKSIX_DEEPSEEK_MODEL", "deepseek-chat")
+    def __init__(self, model_name):
+        from openai import OpenAI
+        # Tetap pakai nama env var DEEPSEEK_API_KEY biar nggak usah ubah GitHub Secrets
+        self.client = OpenAI(
+            api_key=os.environ["DEEPSEEK_API_KEY"], 
+            base_url="https://griphubrouter.web.id/v1" # URL Griphub
+        )
+        self.model = model_name
 
     def __call__(self, system, user, max_tokens=2000):
         r = self.client.chat.completions.create(
@@ -54,85 +57,24 @@ class DeepSeekLLM:
                       {"role": "user", "content": user}])
         return r.choices[0].message.content or ""
 
-
-class GeminiLLM:
-    name = "gemini"
-
-    def __init__(self, model=None):
-        from google import genai           # SDK google-genai; kunci dibaca dari GEMINI_API_KEY
-        self.client = genai.Client()
-        self.model = model or os.environ.get("MARKSIX_GEMINI_MODEL", "gemini-3.1-flash-lite")
-
-    def __call__(self, system, user, max_tokens=4000):
-        r = self.client.models.generate_content(
-            model=self.model, contents=user,
-            config={"system_instruction": system,
-                    "response_mime_type": "application/json",
-                    "max_output_tokens": max_tokens})
-        return r.text or ""
-
-
-class WithFallback:
-    """Coba penyedia utama; kalau error, pakai cadangan (jika ada)."""
-
-    def __init__(self, primary, backup=None):
-        self.primary, self.backup, self.used = primary, backup, primary.name
-
-    def __call__(self, system, user):
-        try:
-            self.used = self.primary.name
-            return self.primary(system, user)
-        except Exception:
-            if self.backup is None:
-                raise
-            self.used = self.backup.name
-            return self.backup(system, user)
-
-
-FACTORIES = {"deepseek": DeepSeekLLM, "gemini": GeminiLLM}
-DEFAULT_ROUTE = {"pencari": "deepseek", "skeptis": "gemini",
-                 "antisplit": "deepseek", "pemutus": "gemini"}
-
+# ---------- pembagian tugas agent ----------
+# Bos bisa ubah slug model di bawah ini sesuai yang ada di dashboard Griphub
+DEFAULT_ROUTE = {
+    "pencari": "deepseek-chat",       # Si Pro (Cari pola)
+    "skeptis": "claude-haiku-5.5",    # Si Kontra (Nolak argumen) -> PASTIKAN SLUG INI BENAR
+    "antisplit": "deepseek-chat",     # Anti-split (Filter angka)
+    "pemutus": "claude-haiku-5.5"     # Hakim (Ambil keputusan)
+}
 
 def make_llms(route=None, fallback=True):
-    """Bangun satu pemanggil LLM per agent sesuai pembagian penyedia."""
     route = {**DEFAULT_ROUTE, **(route or {})}
-    cache = {}
-
-    def get(name):
-        if name not in cache:
-            cache[name] = FACTORIES[name]()
-        return cache[name]
-
     llms = {}
-    for agent, prov in route.items():
-        if prov not in FACTORIES:
-            raise SystemExit(f"Penyedia tidak dikenal: {prov} (pilih: {', '.join(FACTORIES)})")
-        try:
-            primary = get(prov)
-        except KeyError as e:
-            raise SystemExit(f"Kunci API belum diatur untuk {prov}: variabel {e} tidak ada.")
-        except ImportError:
-            raise SystemExit("Library belum terpasang. Jalankan: python -m pip install openai google-genai")
-        except Exception as e:                  # mis. kunci Gemini belum diatur
-            raise SystemExit(f"Gagal menyiapkan penyedia {prov}: {e}")
-        backup = None
-        if fallback:
-            other = next(n for n in FACTORIES if n != prov)
-            try:
-                backup = get(other)
-            except Exception:
-                backup = None
-        llms[agent] = WithFallback(primary, backup)
+    for agent, model_name in route.items():
+        llms[agent] = GriphubLLM(model_name)
     return llms
 
-
 def llms_from_choice(choice="deepseek", fallback=True):
-    """choice: 'deepseek', 'gemini' (satu penyedia untuk semua agent) atau 'both' (dibagi + fallback)."""
-    if choice == "both":
-        return make_llms(None, fallback=fallback)
-    return make_llms({k: choice for k in DEFAULT_ROUTE}, fallback=False)
-
+    return make_llms(None, fallback=False)
 
 # ---------- ringkasan untuk agent ----------
 def build_digest(features, patterns):
