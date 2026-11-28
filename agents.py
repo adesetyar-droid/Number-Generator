@@ -42,17 +42,17 @@ class GriphubLLM:
 
     def __init__(self, model_name):
         from openai import OpenAI
-        # Tetap pakai nama env var DEEPSEEK_API_KEY biar nggak usah ubah GitHub Secrets
         self.client = OpenAI(
             api_key=os.environ["DEEPSEEK_API_KEY"], 
-            base_url="https://griphubrouter.web.id/v1" # URL Griphub
+            base_url="https://griphubrouter.web.id/v1"
         )
         self.model = model_name
 
-    ddeepseek-v4.1-flashef __call__(self, system, user, max_tokens=2000):
+    def __call__(self, system, user, max_tokens=2000):
         r = self.client.chat.completions.create(
-            model=self.model, max_tokens=max_tokens, temperature=0.3,
-            response_format={"type": "json_object"},
+            model=self.model, 
+            max_tokens=max_tokens, 
+            temperature=0.3,
             messages=[{"role": "system", "content": system},
                       {"role": "user", "content": user}])
         return r.choices[0].message.content or ""
