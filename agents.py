@@ -61,7 +61,7 @@ class GriphubLLM:
 # ---------- pembagian tugas agent ----------
 DEFAULT_ROUTE = {
     "pencari": "gpt-6-luna",        # DeepSeek (China)
-    "skeptis": "grok-4.7,       # Claude (US)
+    "skeptis": "grok-4.7",       # Claude (US)
     "antisplit": "gemini-3.8-flash",       # Qwen (Alibaba)
     "pemutus": "claude-haiku-5.5"              # GPT (OpenAI)
 }
