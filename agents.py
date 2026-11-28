@@ -44,7 +44,8 @@ class GriphubLLM:
         from openai import OpenAI
         self.client = OpenAI(
             api_key=os.environ["DEEPSEEK_API_KEY"], 
-            base_url="https://griphubrouter.web.id/v1"
+            base_url="https://griphubrouter.web.id/v1",
+            timeout=15.0  # Alarm 15 detik biar nggak hang
         )
         self.model = model_name
 
@@ -58,12 +59,11 @@ class GriphubLLM:
         return r.choices[0].message.content or ""
 
 # ---------- pembagian tugas agent ----------
-# Bos bisa ubah slug model di bawah ini sesuai yang ada di dashboard Griphub
 DEFAULT_ROUTE = {
-    "pencari": "deepseek-v4-pro",       # Si Pro (Cari pola)
-    "skeptis": "claude-haiku-5.5",    # Si Kontra (Nolak argumen) -> PASTIKAN SLUG INI BENAR
-    "antisplit": "qwen-3.8-flash",     # Anti-split (Filter angka)
-    "pemutus": "gpt-6-luna"     # Hakim (Ambil keputusan)
+    "pencari": "deepseek-v4-pro",        # DeepSeek (China)
+    "skeptis": "claude-haiku-5.5",       # Claude (US)
+    "antisplit": "qwen-3.8-flash",       # Qwen (Alibaba)
+    "pemutus": "gpt-6-luna"              # GPT (OpenAI)
 }
 
 def make_llms(route=None, fallback=True):
