@@ -60,9 +60,9 @@ class GriphubLLM:
 # ---------- pembagian tugas agent ----------
 # Bos bisa ubah slug model di bawah ini sesuai yang ada di dashboard Griphub
 DEFAULT_ROUTE = {
-    "pencari": "deepseek-chat",       # Si Pro (Cari pola)
+    "pencari": "deepseek-v4-pro",       # Si Pro (Cari pola)
     "skeptis": "claude-haiku-5.5",    # Si Kontra (Nolak argumen) -> PASTIKAN SLUG INI BENAR
-    "antisplit": "deepseek-chat",     # Anti-split (Filter angka)
+    "antisplit": "deepseek--v4.1-flash",     # Anti-split (Filter angka)
     "pemutus": "claude-haiku-5.5"     # Hakim (Ambil keputusan)
 }
 
