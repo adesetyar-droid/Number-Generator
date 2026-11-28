@@ -60,10 +60,10 @@ class GriphubLLM:
 
 # ---------- pembagian tugas agent ----------
 DEFAULT_ROUTE = {
-    "pencari": "deepseek-v4-pro",        # DeepSeek (China)
-    "skeptis": "claude-haiku-5.5",       # Claude (US)
-    "antisplit": "qwen-3.8-flash",       # Qwen (Alibaba)
-    "pemutus": "gpt-6-luna"              # GPT (OpenAI)
+    "pencari": "gpt-6-luna",        # DeepSeek (China)
+    "skeptis": "grok-4.7,       # Claude (US)
+    "antisplit": "gemini-3.8-flash",       # Qwen (Alibaba)
+    "pemutus": "claude-haiku-5.5"              # GPT (OpenAI)
 }
 
 def make_llms(route=None, fallback=True):
